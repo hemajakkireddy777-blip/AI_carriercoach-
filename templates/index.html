@@ -1,0 +1,614 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Personalized AI Career Coach & Mock Interviewer - Analyze your resume and GitHub profile to practice tailored technical interviews with real-time feedback and speech recognition.">
+  <title>AI Career Coach & Mock Interviewer</title>
+  
+  <!-- Favicon Icon -->
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🎙️</text></svg>">
+  
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+  
+  <!-- CSS Stylesheets -->
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">
+</head>
+<body>
+
+  <!-- =========================================================================
+       App Header & Global Navigation
+       ========================================================================= -->
+  <header class="app-header">
+    <div class="header-container">
+      <a href="#" class="brand-wrapper" onclick="switchTab('dashboard'); return false;" id="brand-home-link">
+        <div class="brand-logo-icon">🚀</div>
+        <div>
+          <span class="brand-title">Career Coach AI</span>
+          <span class="brand-tagline">Personalized Technical Interviewer</span>
+        </div>
+      </a>
+
+      <!-- Navigation Tabs -->
+      <nav class="nav-tabs" role="tablist">
+        <button class="nav-tab-btn active" data-tab="dashboard" id="tab-btn-dashboard" role="tab">
+          <span>📊</span> Dashboard
+        </button>
+        <button class="nav-tab-btn" data-tab="setup" id="tab-btn-setup" role="tab">
+          <span>🎯</span> Interview Setup
+        </button>
+        <button class="nav-tab-btn" data-tab="interview" id="tab-btn-interview" role="tab">
+          <span>🎙️</span> Mock Studio
+        </button>
+        <button class="nav-tab-btn" data-tab="report" id="tab-btn-report" role="tab">
+          <span>🏆</span> Assessment
+        </button>
+        <button class="nav-tab-btn" data-tab="history" id="tab-btn-history" role="tab">
+          <span>📜</span> History
+        </button>
+      </nav>
+
+      <!-- System / AI Engine Status Badge -->
+      <div class="system-badge-wrapper">
+        <div class="status-badge" id="system-status-badge">
+          <span class="status-dot" id="system-status-dot"></span>
+          <span id="system-status-text">Checking AI Engine...</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- =========================================================================
+       Main Content Container
+       ========================================================================= -->
+  <main class="main-wrapper">
+
+    <!-- =======================================================================
+         VIEW 1: Dashboard Overview
+         ======================================================================= -->
+    <section class="tab-view active" id="view-dashboard">
+      <!-- Hero Banner -->
+      <div class="hero-banner">
+        <div class="hero-content">
+          <h1 class="hero-title">Ace Your Next Technical Interview</h1>
+          <p class="hero-subtitle">
+            Upload your resume and connect your GitHub profile. Our AI Career Coach extracts your unique skills and projects, builds personalized engineering interview questions, and provides real-time speech evaluation.
+          </p>
+          <div class="hero-actions">
+            <button class="btn btn-primary btn-lg" onclick="switchTab('setup')" id="hero-start-btn">
+              <span>🎯</span> Start New Mock Interview
+            </button>
+            <button class="btn btn-secondary btn-lg" onclick="switchTab('history')" id="hero-history-btn">
+              <span>📜</span> View Previous Sessions
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Quick Metrics Grid -->
+      <div class="stats-grid">
+        <div class="stat-card" id="card-stat-total">
+          <div class="stat-icon indigo">📊</div>
+          <div class="stat-info">
+            <h3 id="dash-stat-total">0</h3>
+            <p>Interviews Completed</p>
+          </div>
+        </div>
+
+        <div class="stat-card" id="card-stat-avg">
+          <div class="stat-icon emerald">🎯</div>
+          <div class="stat-info">
+            <h3 id="dash-stat-avg">0%</h3>
+            <p>Average Performance</p>
+          </div>
+        </div>
+
+        <div class="stat-card" id="card-stat-questions">
+          <div class="stat-icon amber">💡</div>
+          <div class="stat-info">
+            <h3 id="dash-stat-questions">0</h3>
+            <p>Questions Practiced</p>
+          </div>
+        </div>
+
+        <div class="stat-card" id="card-stat-readiness">
+          <div class="stat-icon purple">🚀</div>
+          <div class="stat-info">
+            <h3 id="dash-stat-readiness" style="font-size: 1.25rem;">Ready</h3>
+            <p>Industry Benchmark</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- How It Works & Recent Interviews Split -->
+      <div class="setup-grid">
+        <!-- How it works card -->
+        <div class="glass-card">
+          <div class="section-header">
+            <h2 class="section-title"><span>⚡</span> How It Works</h2>
+          </div>
+          <div style="display: flex; flex-direction: column; gap: 1rem;">
+            <div style="display: flex; gap: 1rem; align-items: flex-start;">
+              <span class="badge badge-primary" style="font-size: 1rem; width: 32px; height: 32px; justify-content: center;">1</span>
+              <div>
+                <strong style="color: var(--text-primary); font-size: 0.95rem;">Resume Parsing</strong>
+                <p style="font-size: 0.82rem;">Upload your PDF resume. The system automatically identifies your technical skills, work history, and academic qualifications.</p>
+              </div>
+            </div>
+
+            <div style="display: flex; gap: 1rem; align-items: flex-start;">
+              <span class="badge badge-primary" style="font-size: 1rem; width: 32px; height: 32px; justify-content: center;">2</span>
+              <div>
+                <strong style="color: var(--text-primary); font-size: 0.95rem;">GitHub Repository Analysis</strong>
+                <p style="font-size: 0.82rem;">Provide your GitHub handle. Public repos and languages are inspected to ask deep, project-specific technical questions.</p>
+              </div>
+            </div>
+
+            <div style="display: flex; gap: 1rem; align-items: flex-start;">
+              <span class="badge badge-primary" style="font-size: 1rem; width: 32px; height: 32px; justify-content: center;">3</span>
+              <div>
+                <strong style="color: var(--text-primary); font-size: 0.95rem;">Interactive Mock Studio</strong>
+                <p style="font-size: 0.82rem;">Answer questions one by one using voice input (Speech-to-Text) or typed text, with optional voice readouts (Text-to-Speech).</p>
+              </div>
+            </div>
+
+            <div style="display: flex; gap: 1rem; align-items: flex-start;">
+              <span class="badge badge-primary" style="font-size: 1rem; width: 32px; height: 32px; justify-content: center;">4</span>
+              <div>
+                <strong style="color: var(--text-primary); font-size: 0.95rem;">Comprehensive Scorecard</strong>
+                <p style="font-size: 0.82rem;">Receive multi-dimensional feedback: Correctness, Technical Understanding, Clarity, and a personalized study roadmap.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Recent Interviews Card -->
+        <div class="glass-card">
+          <div class="section-header">
+            <h2 class="section-title"><span>🕒</span> Recent Sessions</h2>
+            <button class="btn btn-secondary btn-sm" onclick="switchTab('history')">View All</button>
+          </div>
+          <div id="dashboard-recent-list">
+            <div style="text-align: center; padding: 2rem; color: var(--text-muted);">
+              Loading recent sessions...
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =======================================================================
+         VIEW 2: Setup & Profile
+         ======================================================================= -->
+    <section class="tab-view" id="view-setup">
+      <div class="section-header">
+        <h2 class="section-title"><span>🎯</span> Configure Your Interview Session</h2>
+      </div>
+
+      <div class="setup-grid">
+        <!-- Left Column: Resume PDF Upload -->
+        <div class="glass-card">
+          <h3 style="margin-bottom: 0.5rem;">1. Resume Upload (PDF)</h3>
+          <p style="font-size: 0.85rem; margin-bottom: 1.25rem;">
+            Upload your resume so our AI can tailor interview questions to your actual experience and projects.
+          </p>
+
+          <div class="dropzone-area" id="resume-dropzone">
+            <input type="file" id="resume-file-input" accept=".pdf" style="display: none;">
+            <div class="dropzone-icon">📄</div>
+            <div class="dropzone-text">Drag & drop your PDF resume here</div>
+            <div class="dropzone-hint">or click to browse from your computer (Max 16MB)</div>
+          </div>
+
+          <!-- Parsed Resume Preview -->
+          <div class="parsed-preview" id="resume-parsed-preview" style="display: none;"></div>
+        </div>
+
+        <!-- Right Column: GitHub & Interview Preferences -->
+        <div class="glass-card">
+          <h3 style="margin-bottom: 0.5rem;">2. GitHub & Interview Target</h3>
+          <p style="font-size: 0.85rem; margin-bottom: 1.25rem;">
+            Provide your GitHub username to test real-world project scenarios.
+          </p>
+
+          <!-- GitHub Input -->
+          <div class="form-group">
+            <label class="form-label" for="github-username-input">GitHub Username</label>
+            <div style="display: flex; gap: 0.5rem;">
+              <input type="text" class="form-input" id="github-username-input" placeholder="e.g. torvalds or octocat">
+              <button class="btn btn-secondary" id="analyze-github-btn" type="button">
+                Analyze
+              </button>
+            </div>
+          </div>
+
+          <!-- GitHub Parsed Preview -->
+          <div class="github-preview-card" id="github-parsed-preview" style="display: none;"></div>
+
+          <!-- Candidate Name -->
+          <div class="form-group" style="margin-top: 1rem;">
+            <label class="form-label" for="candidate-name-input">Candidate Name</label>
+            <input type="text" class="form-input" id="candidate-name-input" placeholder="Your name" value="Candidate">
+          </div>
+
+          <!-- Target Role Selection -->
+          <div class="form-group">
+            <label class="form-label" for="target-role-select">Target Engineering Role</label>
+            <select class="form-select" id="target-role-select">
+              <option value="Full Stack Engineer" selected>Full Stack Engineer</option>
+              <option value="Backend Software Engineer">Backend Software Engineer</option>
+              <option value="Frontend Engineer">Frontend Engineer</option>
+              <option value="Machine Learning / AI Engineer">Machine Learning / AI Engineer</option>
+              <option value="DevOps & Cloud Architect">DevOps & Cloud Architect</option>
+              <option value="Data Engineer">Data Engineer</option>
+              <option value="Mobile App Developer (iOS/Android)">Mobile App Developer</option>
+              <option value="Systems / Infrastructure Engineer">Systems / Infrastructure Engineer</option>
+            </select>
+          </div>
+
+          <!-- Difficulty & Question Count -->
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+            <div class="form-group">
+              <label class="form-label" for="difficulty-select">Seniority Level</label>
+              <select class="form-select" id="difficulty-select">
+                <option value="Junior">Junior (0-2 Yrs)</option>
+                <option value="Mid-Level" selected>Mid-Level (3-5 Yrs)</option>
+                <option value="Senior">Senior (5+ Yrs)</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="question-count-select">Number of Questions</label>
+              <select class="form-select" id="question-count-select">
+                <option value="3">3 Questions (Quick Prep)</option>
+                <option value="5" selected>5 Questions (Standard)</option>
+                <option value="8">8 Questions (Deep Assessment)</option>
+              </select>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Full-Width Launch Action -->
+      <div style="text-align: center; margin-top: 1.5rem;">
+        <button class="btn btn-primary btn-lg" id="start-interview-submit-btn" style="min-width: 320px;">
+          🚀 Generate Personalized Questions & Begin Interview
+        </button>
+      </div>
+    </section>
+
+    <!-- =======================================================================
+         VIEW 3: Mock Interview Studio
+         ======================================================================= -->
+    <section class="tab-view" id="view-interview">
+      <div class="interview-studio-container">
+        <!-- Studio Header & Progress Bar -->
+        <div class="studio-header">
+          <div class="progress-info">
+            <span class="progress-label" id="studio-progress-label">Question 1 of 5</span>
+            <div class="progress-bar-container">
+              <div class="progress-bar-fill" id="studio-progress-bar" style="width: 20%;"></div>
+            </div>
+          </div>
+
+          <div style="display: flex; align-items: center; gap: 1rem;">
+            <label style="font-size: 0.8rem; color: var(--text-secondary); display: flex; align-items: center; gap: 0.4rem; cursor: pointer;">
+              <input type="checkbox" id="auto-speak-toggle">
+              Auto-read questions
+            </label>
+          </div>
+        </div>
+
+        <!-- Question Card -->
+        <div class="question-card" id="active-question-card">
+          <div class="question-meta-row">
+            <div class="question-badges">
+              <span class="badge badge-primary" id="question-category-badge">Category</span>
+              <span class="badge badge-info" id="question-source-badge">Source</span>
+            </div>
+
+            <!-- Text to Speech Controls -->
+            <div class="tts-controls">
+              <button class="btn btn-secondary btn-sm" id="speak-question-btn" type="button" title="Read aloud using speech synthesis">
+                🔊 Listen
+              </button>
+              <button class="btn btn-secondary btn-sm" id="stop-speak-btn" type="button" title="Stop speech synthesis">
+                ⏹️ Stop
+              </button>
+            </div>
+          </div>
+
+          <div class="question-text" id="current-question-text">
+            Loading interview question...
+          </div>
+
+          <!-- Conceptual Hint Accordion -->
+          <div style="margin-top: 1rem;">
+            <button class="btn btn-secondary btn-sm" id="toggle-hint-btn" type="button">
+              💡 Show Conceptual Hint
+            </button>
+            <div id="question-hint-box" style="display: none; margin-top: 0.75rem; background: rgba(11, 17, 32, 0.6); padding: 0.85rem; border-radius: var(--radius-sm); border-left: 3px solid var(--warning); font-size: 0.85rem; color: var(--text-secondary);">
+            </div>
+          </div>
+        </div>
+
+        <!-- Answer Input Studio -->
+        <div class="answer-card" id="answer-studio-container">
+          <div class="answer-toolbar">
+            <div class="voice-input-wrapper">
+              <button class="btn-mic" id="mic-toggle-btn" type="button">
+                🎙️ Speak Answer
+              </button>
+              <span class="voice-status-indicator" id="voice-status-indicator">
+                ● Listening... Speak now
+              </span>
+            </div>
+            <span class="word-counter" id="answer-word-counter">0 words (0 chars)</span>
+          </div>
+
+          <textarea 
+            class="form-textarea" 
+            id="answer-textarea" 
+            placeholder="Type your technical response here, or click 'Speak Answer' to dictate via your microphone..." 
+            rows="6"
+          ></textarea>
+
+          <div class="answer-footer">
+            <p style="font-size: 0.78rem; color: var(--text-muted);">
+              Tip: Explain the architectural trade-offs, edge cases, and performance considerations.
+            </p>
+            <button class="btn btn-primary" id="submit-answer-btn" type="button">
+              Submit Answer ➔
+            </button>
+          </div>
+        </div>
+
+        <!-- Dynamic Answer Evaluation Result Card -->
+        <div id="evaluation-result-container" style="display: none;">
+          <div class="evaluation-result-card" id="evaluation-result-card">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.25rem;">
+              <h3 style="font-size: 1.2rem; color: #ffffff;">⚡ Coach Evaluation & Metrics</h3>
+              <span class="badge badge-success">Evaluated</span>
+            </div>
+
+            <!-- Score Ribbon -->
+            <div class="score-ribbon">
+              <div class="score-badge-card">
+                <div class="score-badge-value" id="eval-score-overall">0%</div>
+                <div class="score-badge-label">Overall</div>
+              </div>
+              <div class="score-badge-card">
+                <div class="score-badge-value" id="eval-score-correctness">0%</div>
+                <div class="score-badge-label">Correctness</div>
+              </div>
+              <div class="score-badge-card">
+                <div class="score-badge-value" id="eval-score-technical">0%</div>
+                <div class="score-badge-label">Technical Depth</div>
+              </div>
+              <div class="score-badge-card">
+                <div class="score-badge-value" id="eval-score-clarity">0%</div>
+                <div class="score-badge-label">Clarity</div>
+              </div>
+              <div class="score-badge-card">
+                <div class="score-badge-value" id="eval-score-completeness">0%</div>
+                <div class="score-badge-label">Completeness</div>
+              </div>
+            </div>
+
+            <!-- Qualitative Feedback -->
+            <div class="feedback-section">
+              <div class="feedback-text" id="eval-feedback-text">
+                Feedback notes will appear here.
+              </div>
+
+              <div class="insights-grid">
+                <div class="insight-box">
+                  <h5 style="color: var(--success);"><span>✓</span> What You Explained Well</h5>
+                  <ul class="insight-list" id="eval-strengths-list"></ul>
+                </div>
+                <div class="insight-box">
+                  <h5 style="color: var(--warning);"><span>▲</span> Recommended Additions</h5>
+                  <ul class="insight-list" id="eval-improvements-list"></ul>
+                </div>
+              </div>
+
+              <!-- Model Exemplar Answer Accordion -->
+              <div class="model-answer-accordion">
+                <div class="model-answer-title" onclick="const b = document.getElementById('eval-model-answer'); b.style.display = b.style.display === 'none' ? 'block' : 'none';">
+                  <span>📖 View Exemplar Model Answer</span>
+                  <span>▼</span>
+                </div>
+                <div class="model-answer-body" id="eval-model-answer"></div>
+              </div>
+            </div>
+
+            <!-- Navigation to Next Question or Final Assessment -->
+            <div style="display: flex; justify-content: flex-end; gap: 1rem; margin-top: 1.5rem;">
+              <button class="btn btn-primary" id="next-question-btn" type="button">
+                Next Question ➔
+              </button>
+              <button class="btn btn-success" id="view-final-report-btn" type="button" style="display: none;">
+                View Final Assessment & Scorecard 🏆
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =======================================================================
+         VIEW 4: Final Assessment & Report
+         ======================================================================= -->
+    <section class="tab-view" id="view-report">
+      <div class="section-header">
+        <h2 class="section-title"><span>🏆</span> Interview Assessment & Performance Report</h2>
+        <div style="display: flex; gap: 0.75rem;">
+          <button class="btn btn-secondary btn-sm" onclick="window.print()">
+            🖨️ Print / Save PDF
+          </button>
+          <button class="btn btn-primary btn-sm" onclick="switchTab('setup')">
+            🎯 Start Another Interview
+          </button>
+        </div>
+      </div>
+
+      <!-- Report Hero Banner -->
+      <div class="report-hero">
+        <div style="max-width: 650px;">
+          <span class="badge badge-success" style="margin-bottom: 0.5rem;">Session Completed</span>
+          <h2 style="font-size: 1.8rem; margin-bottom: 0.4rem;" id="report-candidate-name">Candidate Evaluation</h2>
+          <p class="hero-subtitle" id="report-summary-notes" style="margin-bottom: 0;">
+            Comprehensive assessment notes based on your responses, technical depth, and system design clarity.
+          </p>
+        </div>
+
+        <div class="report-score-circle" id="report-score-circle" style="--percent: 85;">
+          <div class="report-score-inner">
+            <div class="report-score-num" id="report-score-num">85%</div>
+            <div class="report-score-sub">Overall</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 4 Core Metric Progress Breakdown Bars -->
+      <div class="glass-card" style="margin-bottom: 2rem;">
+        <h3 style="margin-bottom: 1.25rem;">Evaluation Dimensions</h3>
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1.5rem;">
+          <div>
+            <div style="display:flex; justify-content:space-between; font-size:0.85rem; font-weight:600; margin-bottom:0.4rem;">
+              <span>Factual Correctness</span>
+              <span id="report-val-correctness" style="color:var(--success);">0%</span>
+            </div>
+            <div class="progress-bar-container" style="width: 100%;">
+              <div class="progress-bar-fill" id="report-bar-correctness" style="width: 0%;"></div>
+            </div>
+          </div>
+
+          <div>
+            <div style="display:flex; justify-content:space-between; font-size:0.85rem; font-weight:600; margin-bottom:0.4rem;">
+              <span>Technical Depth & Architecture</span>
+              <span id="report-val-technical" style="color:var(--primary);">0%</span>
+            </div>
+            <div class="progress-bar-container" style="width: 100%;">
+              <div class="progress-bar-fill" id="report-bar-technical" style="width: 0%;"></div>
+            </div>
+          </div>
+
+          <div>
+            <div style="display:flex; justify-content:space-between; font-size:0.85rem; font-weight:600; margin-bottom:0.4rem;">
+              <span>Communication Clarity</span>
+              <span id="report-val-clarity" style="color:var(--accent-purple);">0%</span>
+            </div>
+            <div class="progress-bar-container" style="width: 100%;">
+              <div class="progress-bar-fill" id="report-bar-clarity" style="width: 0%;"></div>
+            </div>
+          </div>
+
+          <div>
+            <div style="display:flex; justify-content:space-between; font-size:0.85rem; font-weight:600; margin-bottom:0.4rem;">
+              <span>Completeness</span>
+              <span id="report-val-completeness" style="color:var(--accent-cyan);">0%</span>
+            </div>
+            <div class="progress-bar-container" style="width: 100%;">
+              <div class="progress-bar-fill" id="report-bar-completeness" style="width: 0%;"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Strengths & Growth Areas Grid -->
+      <div class="setup-grid" style="margin-bottom: 2rem;">
+        <div class="glass-card">
+          <h3 style="color: var(--success); margin-bottom: 1rem;"><span>🌟</span> Key Strengths</h3>
+          <ul id="report-strengths-container" style="padding-left: 1.2rem; font-size: 0.9rem; color: var(--text-secondary); line-height: 1.7;"></ul>
+        </div>
+
+        <div class="glass-card">
+          <h3 style="color: var(--warning); margin-bottom: 1rem;"><span>▲</span> Growth & Focus Areas</h3>
+          <ul id="report-weaknesses-container" style="padding-left: 1.2rem; font-size: 0.9rem; color: var(--text-secondary); line-height: 1.7;"></ul>
+        </div>
+      </div>
+
+      <!-- Tailored Study Roadmap -->
+      <div class="glass-card" style="margin-bottom: 2rem;">
+        <div class="section-header">
+          <h3 class="section-title"><span>📚</span> Tailored Study & Mastery Roadmap</h3>
+        </div>
+        <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 1.25rem;">
+          Curated technical topics and architectural paradigms to review before your live hiring loop.
+        </p>
+        <div class="study-roadmap-grid" id="report-study-grid"></div>
+      </div>
+
+      <!-- Question-by-Question Audit Review -->
+      <div class="glass-card">
+        <h3 style="margin-bottom: 1.25rem;">Detailed Question-by-Question Audit</h3>
+        <div id="report-questions-audit"></div>
+      </div>
+    </section>
+
+    <!-- =======================================================================
+         VIEW 5: History & Past Sessions
+         ======================================================================= -->
+    <section class="tab-view" id="view-history">
+      <div class="section-header">
+        <h2 class="section-title"><span>📜</span> Interview History & Feedback</h2>
+        <button class="btn btn-primary btn-sm" onclick="switchTab('setup')">
+          + New Interview
+        </button>
+      </div>
+
+      <!-- Search & Filters -->
+      <div style="display: flex; gap: 1rem; margin-bottom: 1.25rem; flex-wrap: wrap;">
+        <input 
+          type="text" 
+          class="form-input" 
+          id="history-search-input" 
+          placeholder="Search by candidate name or target role..." 
+          style="max-width: 380px;"
+        >
+        <select class="form-select" id="history-role-filter" style="max-width: 240px;">
+          <option value="">All Roles</option>
+        </select>
+      </div>
+
+      <!-- History Table -->
+      <div class="history-table-container">
+        <table class="history-table">
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Candidate</th>
+              <th>Target Role</th>
+              <th>Score</th>
+              <th>Progress</th>
+              <th>Date</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="history-table-body">
+            <tr>
+              <td colspan="7" style="text-align: center; padding: 2rem; color: var(--text-muted);">
+                Loading history...
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Global Toast Notification Container -->
+  <div id="toast-container"></div>
+
+  <!-- Scripts -->
+  <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/interview.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/history.js') }}"></script>
+</body>
+</html>
